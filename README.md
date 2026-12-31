@@ -12,8 +12,6 @@ A WhatsApp-style AI agent for Alumnx AI Labs, built for the AI FDE Talent Hunt. 
 
 ## How it works
 
-![Architecture](docs/architecture.png)
-
 Gemini gets the message, the recent chat and four tools. It picks a tool, the code runs it, and Gemini writes the reply from the result.
 
 | Tool | What it does |
