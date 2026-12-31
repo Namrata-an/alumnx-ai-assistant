@@ -1,3 +1,6 @@
-# Tells Vercel where the FastAPI app is.
+# Tells Vercel where the FastAPI app is, and what to run after installing the Python packages.
 [tool.vercel]
 entrypoint = "backend.app.main:app"
+
+[tool.vercel.scripts]
+build = "cd frontend && npm ci && npm run build && cd ../backend && python -m app.prepare"

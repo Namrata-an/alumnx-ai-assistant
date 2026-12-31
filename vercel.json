@@ -1,8 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "fastapi",
-  "regions": ["sin1"],
-  "buildCommand": "cd frontend && npm ci && npm run build && cd ../backend && python -m app.prepare",
+  "regions": [
+    "sin1"
+  ],
   "functions": {
     "backend/app/main.py": {
       "maxDuration": 120,
