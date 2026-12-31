@@ -10,3 +10,4 @@ frontend/dist/
 # Not part of the project
 docs/reply-email.txt
 docs/architecture-v1.*
+*.egg-info/

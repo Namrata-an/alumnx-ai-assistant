@@ -50,7 +50,7 @@ You need Python 3.13 and Node 22 or newer. No database install is needed.
 ```
 python -m venv .venv
 .venv\Scripts\activate            (Mac or Linux: source .venv/bin/activate)
-pip install -r backend/requirements-dev.txt
+pip install . -r backend/requirements-dev.txt
 cd devdb && npm install && cd ..
 cd frontend && npm install && npm run build && cd ..
 ```
