@@ -1,0 +1,12 @@
+.env
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+devdb/data/
+frontend/dist/
+*.log
+
+# Not part of the project
+docs/reply-email.txt
+docs/architecture-v1.*

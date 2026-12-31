@@ -1,0 +1,3 @@
+# Tells Vercel where the FastAPI app is.
+[tool.vercel]
+entrypoint = "backend.app.main:app"

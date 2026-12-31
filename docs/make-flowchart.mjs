@@ -1,0 +1,42 @@
+// Draws docs/architecture.svg. Run: node make-flowchart.mjs
+import fs from 'fs';
+const W=1600,H=1290;let s='';
+const col={ui:['#dcf8c6','#25a35a'],api:['#e3edff','#3b6fd4'],ai:['#fff1d6','#d08a1d'],tool:['#f0e6ff','#7d4fc4'],db:['#e8ecef','#5b6b78'],ext:['#ffe3e0','#cc4b3e']};
+function box(x,y,w,h,c,title,lines=[]){const [f,k]=col[c];
+ s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${f}" stroke="${k}" stroke-width="2"/>`;
+ const total=26+lines.length*21;let ty=y+(h-total)/2+20;
+ s+=`<text x="${x+w/2}" y="${ty}" text-anchor="middle" font-size="19" font-weight="700" fill="#1d2733">${title}</text>`;
+ lines.forEach((l,i)=>s+=`<text x="${x+w/2}" y="${ty+25+i*21}" text-anchor="middle" font-size="15.5" fill="#33404d">${l}</text>`);}
+function arr(pts,label,lx,ly,dash){s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#44515e" stroke-width="2.2" ${dash?'stroke-dasharray="7 6"':''} marker-end="url(#a)"/>`;
+ if(label)s+=`<text x="${lx}" y="${ly}" font-size="15" font-style="italic" fill="#44515e">${label}</text>`;}
+s+=`<text x="60" y="52" font-size="30" font-weight="700" fill="#1d2733">Alumnx AI Assistant: agent architecture (version 2)</text><text x="60" y="82" font-size="17" fill="#55626f">Namratha A · AI FDE Talent Hunt · solid arrow = main flow, dashed arrow = data saved or read</text>`;
+box(410,110,440,86,'ui','User: WhatsApp-style web chat (React)',['types a question, or uploads a PDF / Word resume']);
+box(410,240,440,96,'api','1. Backend (FastAPI)',['checks input and file size, saves the message,','loads chat history and long-term memory']);
+box(410,380,440,96,'ai','2. Agent (Gemini 3.1 Flash-Lite)',['system prompt + 4 tools; picks the right tool;','small talk gets a direct reply']);
+box(60,540,340,140,'tool','Tool 1: search_knowledge_base',['meaning search (gemini-embedding-2)','+ keyword search in PostgreSQL;','returns the best 5 chunks with section names']);
+box(460,540,340,140,'tool','Tool 2: read_resume',['name, phone, email and links removed first;','then Flash-Lite returns skills, experience','and qualifications as structured data']);
+box(860,540,340,140,'tool','Tools 3 and 4: search jobs (MCP)',['search_jobs_by_keyword','search_jobs_by_resume','(post_job is blocked in code)']);
+box(860,740,340,60,'ext','Alumnx Jobs portal (MCP server)');
+box(60,740,340,100,'ai','Enough evidence found?',['No: say "I don\'t have that information"','and share the Alumnx contact']);
+box(460,850,740,84,'ai','3. Re-rank jobs for this user (Python code, no LLM)',['score = 60% skills + 25% experience + 15% location; best 5 jobs kept with their portal links']);
+box(410,990,440,96,'ai','4. Write the reply (Gemini 3.1 Flash-Lite)',['only from the chunks or jobs returned;','shows sources, tokens and cost']);
+box(410,1140,440,100,'ui','5. Reply shown in the chat',['user can tap Happy / Neutral / Not happy;','if they don\'t, Flash-Lite estimates the sentiment']);
+box(1130,110,420,96,'api','Set up once: load the Knowledge Base',['split by heading, tables kept whole, about 50 chunks;','embedded with gemini-embedding-2 (768 numbers)']);
+box(60,1140,310,100,'db','Approximate cost',['Knowledge Base question: Rs 0.17','resume to job matches: Rs 0.35']);
+arr([[1410,206],[1410,238]],'',0,0,true);
+box(1270,240,280,560,'db','PostgreSQL + pgvector',['','chats and messages','user memory','knowledge base chunks','resume profile','','every AI call logged:','stage, input tokens,','output tokens, cost','','feedback, marked','Human Provided or','AI Evaluated','','question category']);
+box(1130,1100,420,140,'ui','Analytics dashboard (admin login)',['question types · sentiment','human vs AI-evaluated feedback','tokens and cost per query and per chat','details of each conversation']);
+arr([[630,196],[630,238]]);arr([[630,336],[630,378]]);
+arr([[500,476],[500,508],[230,508],[230,538]],'question about Alumnx',245,500);
+arr([[630,476],[630,538]],'resume uploaded',640,505);
+arr([[760,476],[760,508],[1030,508],[1030,538]],'wants jobs',860,500);
+arr([[800,610],[858,610]]);
+arr([[1010,680],[1010,738]],'search',945,716);arr([[1050,738],[1050,682]],'jobs',1062,716);
+arr([[1030,800],[1030,848]]);arr([[230,680],[230,738]]);
+arr([[230,840],[230,1038],[408,1038]],'chunks',242,1025);
+arr([[630,934],[630,988]]);arr([[630,1086],[630,1138]]);
+arr([[850,288],[1268,288]],'save / load',1010,278,true);
+arr([[850,428],[1220,428],[1220,428],[1268,428]],'log tokens and cost',985,418,true);
+arr([[850,1190],[1000,1190],[1000,1060],[1235,1060],[1235,770],[1268,770]],'save feedback and sentiment',1010,1050,true);
+arr([[1410,800],[1410,1098]],'read',1420,950,true);
+fs.writeFileSync(new URL('./architecture.svg',import.meta.url),`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#44515e"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>${s}</svg>`);
